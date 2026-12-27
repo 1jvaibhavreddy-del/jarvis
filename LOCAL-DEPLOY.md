@@ -52,7 +52,25 @@ export OPENROUTER_API_KEY=...   # or ANTHROPIC_API_KEY / OPENAI_API_KEY / GOOGLE
 [`config/config.toml`](config/config.toml) is what keeps it offline. The
 installer pulls the model once; after that, inference is fully local.
 
-### 1.3 Model sizing (pick by your RAM/VRAM)
+### 1.3 The built-in web UI (use it on a tablet — no app needed)
+
+`jarvis serve` ships with a **complete built-in chat website** (a React
+PWA). Once the engine is running anywhere, you access it from any browser
+on any device — including a tablet. No APK, no Termux required.
+
+```bash
+jarvis serve --host 0.0.0.0 --port 8000   # on the machine running the engine
+```
+
+Then on your tablet (or any device on the same network / internet):
+- **Same machine:** `http://localhost:8000`
+- **Another device on Wi-Fi:** `http://<computer-ip>:8000`
+- **Cloud server:** `http://<vps-ip>:8000` (or a domain)
+
+The web UI is the same engine, same skills, same memory — all commands
+work. The engine must run on a computer/VPS; the tablet is just the screen.
+
+### 1.4 Model sizing (pick by your RAM/VRAM)
 
 | Model | VRAM | RAM | Good for |
 |---|---|---|---|
