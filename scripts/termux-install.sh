@@ -76,7 +76,26 @@ if [ ! -x "$VENV/bin/jarvis" ]; then
     python3 -m venv "$VENV"
   fi
   "$VENV/bin/pip" install --upgrade pip
-  "$VENV/bin/pip" install "openjarvis[server]" || die "OpenJarvis install failed — check your internet and re-run."
+  if [ "$is_termux" -eq 1 ]; then
+    # Termux: install OpenJarvis without deps, then add ONLY the light
+    # runtime deps. The full dependency chain pulls `datasets` -> numpy/pyarrow
+    # which have no Termux wheels and must be compiled from source (fails:
+    # no compiler). datasets/numpy are only used by the evals subsystem,
+    # never by the core CLI or `jarvis serve`.
+    "$VENV/bin/pip" install --no-deps "openjarvis" \
+      || die "OpenJarvis download failed — check your internet and re-run."
+    "$VENV/bin/pip" install \
+      "click>=8" "croniter>=2.0" "ddgs>=9.11.4" "httpx>=0.27" \
+      "nvidia-ml-py>=12.560.30" "openai>=1.30" "posthog>=3.0" \
+      "python-telegram-bot>=22.8" "rich>=13" "tomlkit>=0.12" \
+      "websockets>=15.0.1" "pyyaml" "requests" \
+      || die "core dependencies install failed — check your internet and re-run."
+    # Server extra (serve command): fastapi/uvicorn/pydantic/python-multipart
+    "$VENV/bin/pip" install "fastapi>=0.110" "uvicorn>=0.30" "pydantic>=2.0" "python-multipart>=0.0.9" \
+      || die "server dependencies install failed — check your internet and re-run."
+  else
+    "$VENV/bin/pip" install "openjarvis[server]" || die "OpenJarvis install failed — check your internet and re-run."
+  fi
   [ -x "$VENV/bin/jarvis" ] || die "openjarvis install failed — the 'jarvis' binary was not created."
   ok "OpenJarvis installed at $VENV"
 else
