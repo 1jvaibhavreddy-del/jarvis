@@ -304,6 +304,36 @@ source = "github"
 url = "https://github.com/acnlabs/OpenPersona"
 auto_update = true
 
+# ── Top-notch graphic / poster design ─────────────────────────────
+# designskills — 29 design skills (posters, ads, thumbnails, social,
+# logos, design systems) powered by multi-model image generation.
+# Learns your brand once and reuses it.
+[[skills.sources]]
+source = "github"
+url = "https://github.com/ArnavPuri/designskills"
+auto_update = true
+
+# poster-design-skill — tactile, layered, print- and cinema-grade
+# graphic design (not flat HTML/CSS), with custom typography doctrine.
+[[skills.sources]]
+source = "github"
+url = "https://github.com/Bexx1107/poster-design-skill"
+auto_update = true
+
+# garden-skills — web design, knowledge retrieval, image generation
+# (gpt-image-2 skill: 18 visual categories, 79 prompt templates).
+[[skills.sources]]
+source = "github"
+url = "https://github.com/ConardLi/garden-skills"
+auto_update = true
+
+# Skill2Poster — academic-poster-builder + paper-poster-imagegen
+# (build/critique/refine research posters from paper/LaTeX/HTML).
+[[skills.sources]]
+source = "github"
+url = "https://github.com/LEON-gittech/Skill2Poster"
+auto_update = true
+
 # ── 24/7 automation (Step 7) ──────────────────────────────────────
 # Full five-field cron needs `croniter` (uv pip install croniter).
 # The agent for each task is chosen at creation time:
