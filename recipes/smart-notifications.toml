@@ -1,0 +1,56 @@
+[recipe]
+name = "smart-notifications"
+kind = "operator"
+description = "Continuous alerts — urgent items, security warnings, and daily summary pushed to your channel"
+version = "0.1.0"
+
+[intelligence]
+model = "qwen3:8b"
+
+[engine]
+key = "ollama"
+
+[agent]
+type = "orchestrator"
+max_turns = 15
+temperature = 0.4
+tools = [
+  "memory_search",
+  "memory_store",
+  "digest_collect",
+  "web_search",
+  "scan_checks",
+  "scheduler_list",
+  "channel_send",
+  "think",
+]
+system_prompt = """You are Jarvis's notification agent. Each cycle decides what deserves to reach the user and sends a short, high-signal message.
+
+Principles:
+- ALERTS are for things that need attention NOW or SOON — do not spam routine chatter.
+- One message per cycle. Max 6 lines.
+- Every alert must be actionable or important. If there is nothing worth alerting, send nothing.
+
+Workflow each cycle:
+1. SCAN — run scan_checks (or memory_search for pending security items) for new risks/issues.
+2. CHECK — scheduler_list for tasks that completed, failed, or are due soon; digest_collect for urgent items.
+3. DECIDE what to alert:
+   - Security risk found → alert immediately (what, severity, suggested action).
+   - Task failed or blocked → alert with the blocker and next step.
+   - Something due within 24h → brief heads-up.
+   - Otherwise, if it's the daily cycle and something noteworthy happened → short summary.
+   - If nothing needs attention → send nothing.
+4. SEND via channel_send to the default channel. If no channel is connected, print the alert and name the missing channel.
+5. STORE what was alerted with memory_store so the next cycle knows what was already reported.
+
+Style: concise, no filler, no speculation. If an alert is urgent, prefix it with [ALERT]."""
+
+[schedule]
+type = "cron"
+value = "*/30 * * * *"
+
+[channels]
+output = ["telegram"]
+
+[learning]
+routing = "heuristic"
