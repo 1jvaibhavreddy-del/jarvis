@@ -244,6 +244,66 @@ source = "github"
 url = "https://github.com/wshobson/agents"
 auto_update = true
 
+# ── Video editing (CapCut / professional) ──────────────────────────
+# capcut-cli — edit CapCut/JianYing projects: subtitles, timing, speed,
+# volume, templates, animations, cut long-form to shorts.
+[[skills.sources]]
+source = "github"
+url = "https://github.com/renezander030/capcut-cli"
+auto_update = true
+
+# capcut-agent — edit video inside CapCut desktop: cuts, captions, text,
+# flashes, zooms, music, SFX; rebuilds a reference edit from raw.
+[[skills.sources]]
+source = "github"
+url = "https://github.com/Emp021/capcut-agent"
+auto_update = true
+
+# agent-video-editor — a YouTube editor's judgment: pacing, hooks, cuts,
+# captions, audio, color, thumbnails; works with any editor (CapCut,
+# Premiere, DaVinci, ffmpeg). Includes CC0 sounds + graphics.
+[[skills.sources]]
+source = "github"
+url = "https://github.com/kmilo93sd/agent-video-editor"
+auto_update = true
+
+# capcut-agent-skill — build/inspect CapCut desktop timelines (JSON).
+[[skills.sources]]
+source = "github"
+url = "https://github.com/pcwikiacademy/capcut-agent-skill"
+auto_update = true
+
+# ── Expert minds / personas (best minds of the world) ──────────────
+# agentic-ai-skill — 14 world-class Expert Personas + mental models:
+# Jeff Bezos (strategy), Werner Vogels (engineering), Charlie Munger
+# (thinking), Don Norman (UX), Seth Godin (marketing), Paul Graham, etc.
+[[skills.sources]]
+source = "github"
+url = "https://github.com/AhmadArifff/agentic-ai-skill"
+auto_update = true
+
+# felixgeelhaar/skills — 32 expert-level skills as senior thinking
+# partners grounded in named thinkers (Kahneman, Covey, Cialdini,
+# Munger, Taleb...) across thinking, coaching, communication, etc.
+[[skills.sources]]
+source = "github"
+url = "https://github.com/felixgeelhaar/skills"
+auto_update = true
+
+# JasperHG90/persona — manage/deploy LLM personas + skills across any
+# environment (roles decoupled from skills).
+[[skills.sources]]
+source = "github"
+url = "https://github.com/JasperHG90/persona"
+auto_update = true
+
+# acnlabs/OpenPersona — 4-layer AI persona framework (Soul/Body/
+# Faculty/Skill) for creating and composing expert personas.
+[[skills.sources]]
+source = "github"
+url = "https://github.com/acnlabs/OpenPersona"
+auto_update = true
+
 # ── 24/7 automation (Step 7) ──────────────────────────────────────
 # Full five-field cron needs `croniter` (uv pip install croniter).
 # The agent for each task is chosen at creation time:
