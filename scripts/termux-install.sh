@@ -90,7 +90,8 @@ LLAMA_BIN="$(command -v llama-server 2>/dev/null || command -v llama.cpp 2>/dev/
 if [ -z "$LLAMA_BIN" ]; then
   say "Step 3: installing llama.cpp model server"
   if [ "$is_termux" -eq 1 ]; then
-    pkg install -y llama.cpp || warn "llama.cpp package install failed — will try building from source."
+    # Termux package name is "llama-cpp" (hyphen), which provides llama-server.
+    pkg install -y llama-cpp || warn "llama-cpp package install failed — will try building from source."
   fi
   LLAMA_BIN="$(command -v llama-server 2>/dev/null || command -v llama.cpp 2>/dev/null || true)"
 fi
