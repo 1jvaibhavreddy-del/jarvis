@@ -39,12 +39,24 @@ if [ "$is_termux" -eq 1 ]; then
   say "Step 1a: updating package lists"
   pkg update -y || die "'pkg update' failed — check your internet connection and re-run."
 
-  say "Step 1b: full-upgrade (fixes broken packages like curl)"
-  # full-upgrade repairs a broken curl/libcurl before we install anything else.
-  pkg full-upgrade -y || warn "full-upgrade had issues — continuing, but if a later step fails, re-run 'pkg full-upgrade'."
+  say "Step 1b: repairing broken curl/openssl (fixes the SSL symbol error)"
+  # The "cannot locate symbol SSL_set_quic_tls_early_data_enabled" error is a
+  # curl/openssl version mismatch. Force-reinstall them together so the
+  # symbols line up, before anything else that depends on curl.
+  pkg install --force-reinstall -y curl openssl libcurl \
+    || warn "curl repair had issues — trying apt directly."
+  if ! curl --version >/dev/null 2>&1; then
+    apt install --reinstall -y curl openssl libcurl 2>/dev/null \
+      || die "curl is still broken. Run 'pkg install --force-reinstall -y curl openssl libcurl' yourself and show the error."
+  fi
+  curl --version >/dev/null 2>&1 || die "curl is still broken after repair — show me the 'curl --version' output."
+  ok "curl is working now"
 
-  say "Step 1c: installing core packages (python, git, curl, termux-tools)"
-  pkg install -y python git curl termux-tools || die "core package install failed — run 'pkg install -y python git curl termux-tools' yourself and show the error."
+  say "Step 1c: upgrading remaining packages"
+  pkg full-upgrade -y || warn "full-upgrade had issues — continuing."
+
+  say "Step 1d: installing core packages (python, git, termux-tools)"
+  pkg install -y python git termux-tools || die "core package install failed — run 'pkg install -y python git termux-tools' yourself and show the error."
 
   # Keep the engine alive when the screen turns off.
   termux-wake-lock 2>/dev/null || true
