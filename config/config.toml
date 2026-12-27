@@ -134,6 +134,48 @@ source = "github"
 url = "https://github.com/social-media-skills/skills"
 auto_update = true
 
+# dark-psychology-skills — 13 negotiation & persuasion skills (trust,
+# frame control, objection handling, price anchoring, reading people).
+[[skills.sources]]
+source = "github"
+url = "https://github.com/YannisKiefer/dark-psychology-skills"
+auto_update = true
+
+# wondelai/skills — 50+ business/marketing/UX/psychology skills incl.
+# influence-psychology (Cialdini's 7 principles of ethical persuasion).
+[[skills.sources]]
+source = "github"
+url = "https://github.com/wondelai/skills"
+auto_update = true
+
+# vianneymougang/skills — ux-psychology: 40 psychology-based UI/UX
+# principles with ethical guards.
+[[skills.sources]]
+source = "github"
+url = "https://github.com/vianneymougang/skills"
+auto_update = true
+
+# borghei/Claude-Skills — marketing-psychology: 70+ mental models,
+# behavioral psychology, persuasion, pricing.
+[[skills.sources]]
+source = "github"
+url = "https://github.com/borghei/Claude-Skills"
+auto_update = true
+
+# EurekaClaw/seed_skills — foundational seed skills (math proofs,
+# research decomposition, hypothesis generation).
+[[skills.sources]]
+source = "github"
+url = "https://github.com/EurekaClaw/seed_skills"
+auto_update = true
+
+# Jakeschincariol/seed-skill — 11 startup skills (investor updates,
+# business plan, pitch deck, data room, pitch coaching).
+[[skills.sources]]
+source = "github"
+url = "https://github.com/Jakeschincariol/seed-skill"
+auto_update = true
+
 # ── 24/7 automation (Step 7) ──────────────────────────────────────
 # Full five-field cron needs `croniter` (uv pip install croniter).
 # The agent for each task is chosen at creation time:
