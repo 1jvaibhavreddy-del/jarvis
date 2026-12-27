@@ -127,6 +127,13 @@ source = "github"
 url = "https://github.com/sickn33/agentic-awesome-skills"
 auto_update = true
 
+# social-media-skills — 106 social-media skills (Instagram, content,
+# analytics, audience research) for AI agents.
+[[skills.sources]]
+source = "github"
+url = "https://github.com/social-media-skills/skills"
+auto_update = true
+
 # ── 24/7 automation (Step 7) ──────────────────────────────────────
 # Full five-field cron needs `croniter` (uv pip install croniter).
 # The agent for each task is chosen at creation time:
