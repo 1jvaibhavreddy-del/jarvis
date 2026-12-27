@@ -109,6 +109,24 @@ source = "github"
 url = "https://github.com/openclaw/clawhub"
 auto_update = true
 
+# GitHub's OFFICIAL copilot skills registry (506 skills).
+[[skills.sources]]
+source = "github"
+url = "https://github.com/github/awesome-copilot"
+auto_update = true
+
+# tech-leads-club — curated, validated professional skills (97).
+[[skills.sources]]
+source = "github"
+url = "https://github.com/tech-leads-club/agent-skills"
+auto_update = true
+
+# sickn33 agentic-awesome-skills — the mega-registry (10,000+ skills).
+[[skills.sources]]
+source = "github"
+url = "https://github.com/sickn33/agentic-awesome-skills"
+auto_update = true
+
 # ── 24/7 automation (Step 7) ──────────────────────────────────────
 # Full five-field cron needs `croniter` (uv pip install croniter).
 # The agent for each task is chosen at creation time:
