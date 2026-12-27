@@ -98,14 +98,20 @@ fi
 
 if [ -z "$LLAMA_BIN" ] && [ "$is_termux" -eq 1 ]; then
   say "llama.cpp not available as a package — building from source (one-time, several minutes)"
+  say "NOTE: the build shows no progress by design — it is working, not stuck. Please wait ~10-20 min."
   pkg install -y cmake make git >/dev/null 2>&1 || die "need cmake/make/git to build llama.cpp — run 'pkg install -y cmake make git' and retry."
   [ -d "$HOME/llama.cpp" ] || git clone --depth 1 https://github.com/ggml-org/llama.cpp "$HOME/llama.cpp" \
     || die "could not clone llama.cpp — check your internet."
   mkdir -p "$HOME/llama.cpp/build"
-  ( cd "$HOME/llama.cpp/build" && cmake .. -DLLAMA_INSTALL_BIN=ON >/dev/null && cmake --build . --config Release -j"$(nproc)" >/dev/null ) \
+  ( set -o pipefail; cd "$HOME/llama.cpp/build" && cmake .. -DLLAMA_INSTALL_BIN=ON >/dev/null && \
+    cmake --build . --config Release -j"$(nproc)" 2>&1 | while IFS= read -r line; do
+        printf '.'
+        case "$line" in *error*|*Error*|*FAILED*) echo; echo "$line";; esac
+      done; echo " build done." ) \
     || die "llama.cpp build failed — run the build commands manually and show the error."
   LLAMA_BIN="$HOME/llama.cpp/build/bin/llama-server"
   [ -x "$LLAMA_BIN" ] || die "llama.cpp built but binary not found at $LLAMA_BIN."
+  ok "llama.cpp built successfully"
 fi
 
 if [ -n "$LLAMA_BIN" ]; then
