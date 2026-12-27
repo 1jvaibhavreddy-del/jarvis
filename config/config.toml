@@ -176,6 +176,74 @@ source = "github"
 url = "https://github.com/Jakeschincariol/seed-skill"
 auto_update = true
 
+# game-theory-skill — 博弈论 (game theory): 16 capability cards distilled
+# from Fudenberg & Tirole — modeling, equilibria, signaling, mechanism
+# design, auctions, bargaining. single/pack modes.
+[[skills.sources]]
+source = "github"
+url = "https://github.com/raphael-y7/game-theory-skill"
+auto_update = true
+
+# awesome-gamedev-agent-skills — 82 game-dev skills across 12 engines
+# (Godot, Unity, Unreal, Bevy, Phaser, three.js, Roblox) with a router.
+[[skills.sources]]
+source = "github"
+url = "https://github.com/gamedev-skills/awesome-gamedev-agent-skills"
+auto_update = true
+
+# agency-skills — specialist agents incl. strategy-duel-agent (game
+# theory + 36 stratagems, Nash equilibrium, adversarial reasoning).
+[[skills.sources]]
+source = "github"
+url = "https://github.com/bestagentkits/agency-skills"
+auto_update = true
+
+# scientific-agent-skills — 22 scientific workflow skills (research,
+# experiments, data analysis).
+[[skills.sources]]
+source = "github"
+url = "https://github.com/K-Dense-AI/scientific-agent-skills"
+auto_update = true
+
+# mattpocock/skills — 323k-star engineering skills (TDD, PRD,
+# architecture, git safety). The most-installed set on skills.sh.
+[[skills.sources]]
+source = "github"
+url = "https://github.com/mattpocock/skills"
+auto_update = true
+
+# obra/superpowers — 317k-star skills framework + development method
+# (Anthropic-verified).
+[[skills.sources]]
+source = "github"
+url = "https://github.com/obra/superpowers"
+auto_update = true
+
+# anthropics/skills — Anthropic's official example + document skills
+# and the Agent Skills spec/template.
+[[skills.sources]]
+source = "github"
+url = "https://github.com/anthropics/skills"
+auto_update = true
+
+# addyosmani/agent-skills — 126k-star production engineering skills.
+[[skills.sources]]
+source = "github"
+url = "https://github.com/addyosmani/agent-skills"
+auto_update = true
+
+# coreyhaines31/marketingskills — 68k-star marketing skills.
+[[skills.sources]]
+source = "github"
+url = "https://github.com/coreyhaines31/marketingskills"
+auto_update = true
+
+# wshobson/agents — 44k-star agent skill collection (23 skills).
+[[skills.sources]]
+source = "github"
+url = "https://github.com/wshobson/agents"
+auto_update = true
+
 # ── 24/7 automation (Step 7) ──────────────────────────────────────
 # Full five-field cron needs `croniter` (uv pip install croniter).
 # The agent for each task is chosen at creation time:
