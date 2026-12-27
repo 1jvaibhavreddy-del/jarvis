@@ -111,8 +111,14 @@ if [ -n "$LLAMA_BIN" ]; then
   if [ ! -f "$MODEL_DIR/$MODEL_NAME" ]; then
     say "Step 4: downloading model $MODEL_NAME (~2 GB, one-time)"
     mkdir -p "$MODEL_DIR"
-    curl -L --progress-bar -o "$MODEL_DIR/$MODEL_NAME" "$MODEL_URL" \
-      || die "model download failed — check your internet and re-run (it resumes/restarts the download)."
+    # --retry + --retry-all-errors + -C - (resume) so a stalled download
+    # retries and continues from where it stopped instead of restarting.
+    curl -L --progress-bar \
+      --retry 10 --retry-delay 5 --retry-all-errors \
+      --connect-timeout 30 --max-time 0 \
+      -C - \
+      -o "$MODEL_DIR/$MODEL_NAME" "$MODEL_URL" \
+      || die "model download failed — check your internet and re-run (it resumes automatically)."
   else
     ok "Model already downloaded — skipping"
   fi
