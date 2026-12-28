@@ -114,10 +114,13 @@ if [ ! -x "$VENV/bin/jarvis" ]; then
       || die "OpenJarvis download failed — check your internet and re-run."
 
     # Pre-install the four compiled packages from their PREBUILT musllinux
-    # wheels (by URL), bypassing pip's platform-tag detection. On Termux +
-    # Python 3.14, pip fails to match the musllinux wheel tags and falls back
-    # to building from source, which then fails. Installing the wheel by
-    # direct URL forces pip to use the prebuilt binary instead.
+    # wheels by MANUAL EXTRACTION. On this Termux + Python 3.14, pip does
+    # not recognize the musllinux platform tag at all, so it rejects even
+    # compatible wheels ("not a supported wheel on this platform") and falls
+    # back to building from source, which then fails. A .whl file is just a
+    # zip; we download it with curl and extract it straight into site-packages,
+    # bypassing pip's tag check entirely. pip later sees the .dist-info and
+    # treats the package as already installed.
     ARCH="$(uname -m)"
     case "$ARCH" in
       aarch64|arm64) WHEEL_ARCH="aarch64" ;;
@@ -125,13 +128,31 @@ if [ ! -x "$VENV/bin/jarvis" ]; then
       armv7l)        WHEEL_ARCH="armv7l" ;;
       *)             WHEEL_ARCH="x86_64" ;;
     esac
-    say "Step 2b: installing prebuilt wheels for compiled packages (arch: $WHEEL_ARCH)"
-    "$VENV/bin/pip" install --no-deps \
-      "https://files.pythonhosted.org/packages/a1/a5/692ee5b33217bb3200d956421a21af3b7f6cf187adeebc4ae4095e371976/jiter-0.21.0-cp314-cp314-musllinux_1_1_${WHEEL_ARCH}.whl" \
-      "https://files.pythonhosted.org/packages/0c/48/51f4d0d26e36341330a933c9c5660696023101a0e933552dbc00db49b1cd/pydantic_core-2.50.5-cp314-cp314-musllinux_1_1_${WHEEL_ARCH}.whl" \
-      "https://files.pythonhosted.org/packages/00/72/10376ceba715dddde31b000ac4709f11e8d9c50fc95f12f582ffd138c237/lxml-6.2.1-cp314-cp314-musllinux_1_2_${WHEEL_ARCH}.whl" \
-      "https://files.pythonhosted.org/packages/d4/32/fb3d20d2bb50071c6370d03c24fbd7fa7c49a5d4170d00a9029b6851c44d/charset_normalizer-3.5.3-cp314-cp314-musllinux_1_2_${WHEEL_ARCH}.whl" \
-      || die "prebuilt wheel install failed — check your internet and re-run."
+    say "Step 2b: manually extracting prebuilt wheels for compiled packages (arch: $WHEEL_ARCH)"
+    SITE_PKGS="$("$VENV/bin/python" -c "import site; print(site.getsitepackages()[0])")"
+    mkdir -p "$SITE_PKGS"
+    WHL_DIR="$HOME/.jarvis-wheels"
+    mkdir -p "$WHL_DIR"
+    # (pkg-name|url) pairs — musllinux cp314 wheels
+    WHEELS="jiter|https://files.pythonhosted.org/packages/a1/a5/692ee5b33217bb3200d956421a21af3b7f6cf187adeebc4ae4095e371976/jiter-0.21.0-cp314-cp314-musllinux_1_1_${WHEEL_ARCH}.whl
+pydantic-core|https://files.pythonhosted.org/packages/0c/48/51f4d0d26e36341330a933c9c5660696023101a0e933552dbc00db49b1cd/pydantic_core-2.50.5-cp314-cp314-musllinux_1_1_${WHEEL_ARCH}.whl
+lxml|https://files.pythonhosted.org/packages/00/72/10376ceba715dddde31b000ac4709f11e8d9c50fc95f12f582ffd138c237/lxml-6.2.1-cp314-cp314-musllinux_1_2_${WHEEL_ARCH}.whl
+charset-normalizer|https://files.pythonhosted.org/packages/d4/32/fb3d20d2bb50071c6370d03c24fbd7fa7c49a5d4170d00a9029b6851c44d/charset_normalizer-3.5.3-cp314-cp314-musllinux_1_2_${WHEEL_ARCH}.whl"
+    while IFS='|' read -r pkg url; do
+      [ -z "$pkg" ] && continue
+      say "  extracting $pkg"
+      fname="$(basename "$url")"
+      curl -fsSL "$url" -o "$WHL_DIR/$fname" || die "download failed for $pkg ($url)"
+      "$VENV/bin/python" - "$WHL_DIR/$fname" "$SITE_PKGS" <<'PYEOF'
+import sys, zipfile
+whl, site = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(whl) as z:
+    z.extractall(site)
+print(f"  extracted {whl}")
+PYEOF
+      [ $? -eq 0 ] || die "extraction failed for $pkg"
+    done <<< "$WHEELS"
+    ok "Prebuilt wheels extracted into $SITE_PKGS"
 
     # Now install the light runtime deps. --prefer-binary ensures pip uses
     # any remaining wheels rather than building from source. The four compiled
