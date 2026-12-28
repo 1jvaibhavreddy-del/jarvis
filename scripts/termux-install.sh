@@ -3,9 +3,17 @@
 # Jarvis on a tablet/phone with NO computer — runs entirely on the device
 # via Termux (Android) or a Linux terminal.
 #
+# Installer version: 4  (cmake/ninja-safe, --no-deps OpenJarvis path)
+# If you do NOT see "Installer version 4" when it starts, you are on an
+# OLD installer — run `git pull` first to get the fixes.
+#
 # Robust, self-repairing installer:
 #   - Fixes broken packages automatically (pkg full-upgrade) before anything.
-#   - Does NOT require clang (only needed for a rare fallback build).
+#   - Installs cmake/ninja/make as SYSTEM packages (Step 1d) so pip never
+#     tries to compile them from source (no wheels + no compiler on Termux).
+#   - Installs OpenJarvis with --no-deps + light runtime deps, avoiding the
+#     datasets->pyarrow->numpy build chain that requires cmake/ninja.
+#   - Wipes a broken venv left by an older installer before rebuilding.
 #   - Shows all output — no silent failures.
 #   - Stops with a clear message on the first error.
 #
@@ -32,6 +40,8 @@ say()  { printf "\033[1;36m[jarvis]\033[0m %s\n" "$*"; }
 ok()   { printf "\033[1;32m[ok]\033[0m %s\n" "$*"; }
 warn() { printf "\033[1;33m[warn]\033[0m %s\n" "$*"; }
 die()  { printf "\033[1;31m[error]\033[0m %s\n" "$*" >&2; exit 1; }
+
+say "Installer version 4 (cmake/ninja-safe --no-deps path)"
 
 # ── 1. System packages (self-repair first) ────────────────────────────
 if [ "$is_termux" -eq 1 ]; then
@@ -73,6 +83,14 @@ else
 fi
 
 # ── 2. Python venv + OpenJarvis ───────────────────────────────────────
+# Pre-flight: if a venv exists but a previous run pulled in the heavy
+# datasets/pyarrow/numpy chain (old installer), it is broken and will keep
+# failing. Wipe it so we rebuild cleanly with the --no-deps path.
+if [ -x "$VENV/bin/python" ] && "$VENV/bin/python" -c "import importlib.util as u; import sys; sys.exit(0 if (u.find_spec('datasets') or u.find_spec('pyarrow') or u.find_spec('numpy')) else 1)" 2>/dev/null; then
+  say "Detected broken venv (datasets/pyarrow/numpy present) — wiping for clean --no-deps install"
+  rm -rf "$VENV"
+fi
+
 if [ ! -x "$VENV/bin/jarvis" ]; then
   say "Step 2: creating venv and installing OpenJarvis (downloads ~100 MB)"
   if [ "$is_termux" -eq 1 ]; then
