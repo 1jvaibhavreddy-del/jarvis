@@ -66,12 +66,15 @@ if [ "$is_termux" -eq 1 ]; then
   pkg full-upgrade -y || warn "full-upgrade had issues — continuing."
 
   say "Step 1d: installing core packages (python, git, termux-tools, build tools)"
-  # Install cmake/ninja/make/git as SYSTEM packages early. pip on Termux has
-  # no wheels for the cmake/ninja Python packages and cannot compile them
-  # (no compiler) — so they must come from pkg, never from pip. Having them
-  # as system binaries also satisfies any tool that looks for them on PATH.
-  pkg install -y python git termux-tools cmake ninja make \
-    || die "core package install failed — run 'pkg install -y python git termux-tools cmake ninja make' yourself and show the error."
+  # Install build deps as SYSTEM packages early. pip on Termux has no wheels
+  # for several compiled packages (cmake/ninja Python pkgs, and lxml on
+  # Python 3.14) and cannot compile them without system libs + a compiler.
+  # Installing these via pkg means:
+  #   - cmake/ninja/make -> system binaries on PATH (never pip-installed)
+  #   - clang + libxml2 + libxslt -> lets pip build lxml (pulled by ddgs)
+  #     from source, since no Termux wheel exists for lxml on Python 3.14.
+  pkg install -y python git termux-tools cmake ninja make clang libxml2 libxslt \
+    || die "core package install failed — run 'pkg install -y python git termux-tools cmake ninja make clang libxml2 libxslt' yourself and show the error."
 
   # Keep the engine alive when the screen turns off.
   termux-wake-lock 2>/dev/null || true
