@@ -224,7 +224,11 @@ if [ -n "$LLAMA_BIN" ]; then
     # Available space in KB on the target directory's filesystem
     AVAIL_KB="$(df -Pk "$MODEL_DIR" 2>/dev/null | awk 'NR==2 {print $4}')"
     AVAIL_MB=$(( AVAIL_KB / 1024 ))
-    SAFETY_MB=1536   # 1.5 GB margin for venv + llama.cpp + runtime
+    # By Step 4 the venv + llama.cpp are ALREADY installed (we only reach
+    # here if LLAMA_BIN is set). So the safety margin only needs to cover
+    # the model file itself + a small buffer for temp files/logs. 500 MB
+    # is plenty — using a huge margin wastes space on a smaller model.
+    SAFETY_MB=500
     MODEL_NAME=""
     MODEL_URL=""
     MODEL_SIZE_MB=0
