@@ -28,8 +28,15 @@ REPO_ROOT="$(cd "$HERE/.." && pwd)"
 OJ_HOME="${OPENJARVIS_HOME:-$HOME/.openjarvis}"
 VENV="$HOME/jarvis-venv"
 MODEL_DIR="$HOME/models"
-MODEL_NAME="qwen2.5-3b-instruct-q4_k_m.gguf"   # ~2 GB, runs on most tablets
-MODEL_URL="https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf"
+# Model candidates, smallest to largest. The installer picks the largest
+# that fits available disk space (with a 1.5 GB safety margin for the venv,
+# llama.cpp, and runtime files). Avoids curl error 23 (disk full mid-write).
+# (name, url, approximate size in MB)
+MODEL_CANDIDATES="
+qwen2.5-0.5b-instruct-q4_k_m.gguf|https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf|400
+qwen2.5-1.5b-instruct-q4_k_m.gguf|https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf|1000
+qwen2.5-3b-instruct-q4_k_m.gguf|https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf|2000
+"
 LLAMA_PORT=8080
 JARVIS_PORT=8000
 
@@ -207,9 +214,34 @@ if [ -z "$LLAMA_BIN" ] && [ "$is_termux" -eq 1 ]; then
 fi
 
 if [ -n "$LLAMA_BIN" ]; then
-  if [ ! -f "$MODEL_DIR/$MODEL_NAME" ]; then
-    say "Step 4: downloading model $MODEL_NAME (~2 GB, one-time)"
+  # Pick the largest model that fits available disk space. Leave a 1.5 GB
+  # safety margin for the venv, llama.cpp, and runtime files. Avoids curl
+  # error 23 (disk full mid-write) which kills a download at ~90%.
+  if [ ! -f "$MODEL_DIR/qwen2.5-3b-instruct-q4_k_m.gguf" ] && \
+     [ ! -f "$MODEL_DIR/qwen2.5-1.5b-instruct-q4_k_m.gguf" ] && \
+     [ ! -f "$MODEL_DIR/qwen2.5-0.5b-instruct-q4_k_m.gguf" ]; then
     mkdir -p "$MODEL_DIR"
+    # Available space in KB on the target directory's filesystem
+    AVAIL_KB="$(df -Pk "$MODEL_DIR" 2>/dev/null | awk 'NR==2 {print $4}')"
+    AVAIL_MB=$(( AVAIL_KB / 1024 ))
+    SAFETY_MB=1536   # 1.5 GB margin for venv + llama.cpp + runtime
+    MODEL_NAME=""
+    MODEL_URL=""
+    MODEL_SIZE_MB=0
+    while IFS='|' read -r mname murl msize; do
+      [ -z "$mname" ] && continue
+      # does it fit with the safety margin?
+      if [ $(( AVAIL_MB - SAFETY_MB )) -ge "$msize" ]; then
+        MODEL_NAME="$mname"
+        MODEL_URL="$murl"
+        MODEL_SIZE_MB="$msize"
+      fi
+    done <<< "$MODEL_CANDIDATES"
+    if [ -z "$MODEL_NAME" ]; then
+      die "Not enough disk space. Need at least ~400 MB free for the smallest model. Run 'df -h ~' and free up space, then re-run."
+    fi
+    say "Step 4: downloading model $MODEL_NAME (~${MODEL_SIZE_MB} MB, one-time)"
+    say "  (auto-selected: ~${AVAIL_MB} MB free, leaving ${SAFETY_MB} MB safety margin)"
     # --http1.1 avoids HTTP/2 stream-reset errors (0x8 CANCEL) from the
     # CDN on mobile/Termux connections, which also break byte-range resume.
     # --retry + --retry-all-errors + -C - (resume) so a stalled download
