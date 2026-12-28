@@ -55,8 +55,13 @@ if [ "$is_termux" -eq 1 ]; then
   say "Step 1c: upgrading remaining packages"
   pkg full-upgrade -y || warn "full-upgrade had issues — continuing."
 
-  say "Step 1d: installing core packages (python, git, termux-tools)"
-  pkg install -y python git termux-tools || die "core package install failed — run 'pkg install -y python git termux-tools' yourself and show the error."
+  say "Step 1d: installing core packages (python, git, termux-tools, build tools)"
+  # Install cmake/ninja/make/git as SYSTEM packages early. pip on Termux has
+  # no wheels for the cmake/ninja Python packages and cannot compile them
+  # (no compiler) — so they must come from pkg, never from pip. Having them
+  # as system binaries also satisfies any tool that looks for them on PATH.
+  pkg install -y python git termux-tools cmake ninja make \
+    || die "core package install failed — run 'pkg install -y python git termux-tools cmake ninja make' yourself and show the error."
 
   # Keep the engine alive when the screen turns off.
   termux-wake-lock 2>/dev/null || true
