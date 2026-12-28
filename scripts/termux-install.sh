@@ -140,11 +140,13 @@ if [ ! -x "$VENV/bin/jarvis" ]; then
     mkdir -p "$SITE_PKGS"
     WHL_DIR="$HOME/.jarvis-wheels"
     mkdir -p "$WHL_DIR"
-    # (pkg-name|url) pairs — musllinux cp314 wheels
+    # (pkg-name|url) pairs — musllinux cp314 wheels. numpy is needed at
+    # import time (connectors.embeddings imports it), not just for evals.
     WHEELS="jiter|https://files.pythonhosted.org/packages/a1/a5/692ee5b33217bb3200d956421a21af3b7f6cf187adeebc4ae4095e371976/jiter-0.21.0-cp314-cp314-musllinux_1_1_${WHEEL_ARCH}.whl
 pydantic-core|https://files.pythonhosted.org/packages/0c/48/51f4d0d26e36341330a933c9c5660696023101a0e933552dbc00db49b1cd/pydantic_core-2.50.5-cp314-cp314-musllinux_1_1_${WHEEL_ARCH}.whl
 lxml|https://files.pythonhosted.org/packages/00/72/10376ceba715dddde31b000ac4709f11e8d9c50fc95f12f582ffd138c237/lxml-6.2.1-cp314-cp314-musllinux_1_2_${WHEEL_ARCH}.whl
-charset-normalizer|https://files.pythonhosted.org/packages/d4/32/fb3d20d2bb50071c6370d03c24fbd7fa7c49a5d4170d00a9029b6851c44d/charset_normalizer-3.5.3-cp314-cp314-musllinux_1_2_${WHEEL_ARCH}.whl"
+charset-normalizer|https://files.pythonhosted.org/packages/d4/32/fb3d20d2bb50071c6370d03c24fbd7fa7c49a5d4170d00a9029b6851c44d/charset_normalizer-3.5.3-cp314-cp314-musllinux_1_2_${WHEEL_ARCH}.whl
+numpy|https://files.pythonhosted.org/packages/5c/bd/9b7de1d0b747e3d1d24874b1cba374c8b0eab6c2034b785387677ecc4dba/numpy-2.5.5-cp314-cp314-musllinux_1_2_${WHEEL_ARCH}.whl"
     while IFS='|' read -r pkg url; do
       [ -z "$pkg" ] && continue
       say "  extracting $pkg"
