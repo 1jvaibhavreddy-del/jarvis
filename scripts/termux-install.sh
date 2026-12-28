@@ -67,14 +67,16 @@ if [ "$is_termux" -eq 1 ]; then
 
   say "Step 1d: installing core packages (python, git, termux-tools, build tools)"
   # Install build deps as SYSTEM packages early. pip on Termux has no wheels
-  # for several compiled packages (cmake/ninja Python pkgs, and lxml on
-  # Python 3.14) and cannot compile them without system libs + a compiler.
-  # Installing these via pkg means:
+  # for several compiled packages and cannot compile them without the right
+  # toolchain. Installing these via pkg means:
   #   - cmake/ninja/make -> system binaries on PATH (never pip-installed)
   #   - clang + libxml2 + libxslt -> lets pip build lxml (pulled by ddgs)
   #     from source, since no Termux wheel exists for lxml on Python 3.14.
-  pkg install -y python git termux-tools cmake ninja make clang libxml2 libxslt \
-    || die "core package install failed — run 'pkg install -y python git termux-tools cmake ninja make clang libxml2 libxslt' yourself and show the error."
+  #   - rust (cargo/rustc) -> lets pip build jiter (Rust JSON parser, pulled
+  #     by the openai client) from source, since no Termux wheel exists
+  #     for jiter on Python 3.14.
+  pkg install -y python git termux-tools cmake ninja make clang libxml2 libxslt rust \
+    || die "core package install failed — run 'pkg install -y python git termux-tools cmake ninja make clang libxml2 libxslt rust' yourself and show the error."
 
   # Keep the engine alive when the screen turns off.
   termux-wake-lock 2>/dev/null || true
