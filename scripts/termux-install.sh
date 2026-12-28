@@ -112,14 +112,38 @@ if [ ! -x "$VENV/bin/jarvis" ]; then
     # never by the core CLI or `jarvis serve`.
     "$VENV/bin/pip" install --no-deps "openjarvis" \
       || die "OpenJarvis download failed — check your internet and re-run."
-    "$VENV/bin/pip" install \
+
+    # Pre-install the four compiled packages from their PREBUILT musllinux
+    # wheels (by URL), bypassing pip's platform-tag detection. On Termux +
+    # Python 3.14, pip fails to match the musllinux wheel tags and falls back
+    # to building from source, which then fails. Installing the wheel by
+    # direct URL forces pip to use the prebuilt binary instead.
+    ARCH="$(uname -m)"
+    case "$ARCH" in
+      aarch64|arm64) WHEEL_ARCH="aarch64" ;;
+      x86_64|amd64)  WHEEL_ARCH="x86_64" ;;
+      armv7l)        WHEEL_ARCH="armv7l" ;;
+      *)             WHEEL_ARCH="x86_64" ;;
+    esac
+    say "Step 2b: installing prebuilt wheels for compiled packages (arch: $WHEEL_ARCH)"
+    "$VENV/bin/pip" install --no-deps \
+      "https://files.pythonhosted.org/packages/a1/a5/692ee5b33217bb3200d956421a21af3b7f6cf187adeebc4ae4095e371976/jiter-0.21.0-cp314-cp314-musllinux_1_1_${WHEEL_ARCH}.whl" \
+      "https://files.pythonhosted.org/packages/0c/48/51f4d0d26e36341330a933c9c5660696023101a0e933552dbc00db49b1cd/pydantic_core-2.50.5-cp314-cp314-musllinux_1_1_${WHEEL_ARCH}.whl" \
+      "https://files.pythonhosted.org/packages/00/72/10376ceba715dddde31b000ac4709f11e8d9c50fc95f12f582ffd138c237/lxml-6.2.1-cp314-cp314-musllinux_1_2_${WHEEL_ARCH}.whl" \
+      "https://files.pythonhosted.org/packages/d4/32/fb3d20d2bb50071c6370d03c24fbd7fa7c49a5d4170d00a9029b6851c44d/charset_normalizer-3.5.3-cp314-cp314-musllinux_1_2_${WHEEL_ARCH}.whl" \
+      || die "prebuilt wheel install failed — check your internet and re-run."
+
+    # Now install the light runtime deps. --prefer-binary ensures pip uses
+    # any remaining wheels rather than building from source. The four compiled
+    # packages above are already installed, so pip won't try to rebuild them.
+    "$VENV/bin/pip" install --prefer-binary \
       "click>=8" "croniter>=2.0" "ddgs>=9.11.4" "httpx>=0.27" \
       "nvidia-ml-py>=12.560.30" "openai>=1.30" "posthog>=3.0" \
       "python-telegram-bot>=22.8" "rich>=13" "tomlkit>=0.12" \
       "websockets>=15.0.1" "pyyaml" "requests" \
       || die "core dependencies install failed — check your internet and re-run."
     # Server extra (serve command): fastapi/uvicorn/pydantic/python-multipart
-    "$VENV/bin/pip" install "fastapi>=0.110" "uvicorn>=0.30" "pydantic>=2.0" "python-multipart>=0.0.9" \
+    "$VENV/bin/pip" install --prefer-binary "fastapi>=0.110" "uvicorn>=0.30" "pydantic>=2.0" "python-multipart>=0.0.9" \
       || die "server dependencies install failed — check your internet and re-run."
   else
     "$VENV/bin/pip" install "openjarvis[server]" || die "OpenJarvis install failed — check your internet and re-run."
