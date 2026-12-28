@@ -214,12 +214,18 @@ if [ -z "$LLAMA_BIN" ] && [ "$is_termux" -eq 1 ]; then
 fi
 
 if [ -n "$LLAMA_BIN" ]; then
-  # Pick the largest model that fits available disk space. Leave a 1.5 GB
+  # Initialize MODEL_NAME to avoid "unbound variable" under set -u when a
+  # model already exists and the download block is skipped.
+  MODEL_NAME=""
+  # If any model already exists, detect it so we skip the download AND still
+  # have MODEL_NAME set for the server start step.
+  for cand in qwen2.5-3b-instruct-q4_k_m.gguf qwen2.5-1.5b-instruct-q4_k_m.gguf qwen2.5-0.5b-instruct-q4_k_m.gguf; do
+    if [ -f "$MODEL_DIR/$cand" ]; then MODEL_NAME="$cand"; break; fi
+  done
+  # Pick the largest model that fits available disk space. Leave a 500 MB
   # safety margin for the venv, llama.cpp, and runtime files. Avoids curl
   # error 23 (disk full mid-write) which kills a download at ~90%.
-  if [ ! -f "$MODEL_DIR/qwen2.5-3b-instruct-q4_k_m.gguf" ] && \
-     [ ! -f "$MODEL_DIR/qwen2.5-1.5b-instruct-q4_k_m.gguf" ] && \
-     [ ! -f "$MODEL_DIR/qwen2.5-0.5b-instruct-q4_k_m.gguf" ]; then
+  if [ -z "$MODEL_NAME" ]; then
     mkdir -p "$MODEL_DIR"
     # Available space in KB on the target directory's filesystem
     AVAIL_KB="$(df -Pk "$MODEL_DIR" 2>/dev/null | awk 'NR==2 {print $4}')"
